@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vaellus: Kilpisjärvi → Halti</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="sky" id="sky"></div>
+  <div class="aurora" id="aurora" aria-hidden="true"></div>
+
+  <main class="game">
+    <header class="header">
+      <p class="eyebrow">Vaelluspeli · Lappi</p>
+      <h1>Kilpisjärvi → Halti</h1>
+      <p class="subtitle">Rauhallinen vaellussimulaatio Suomen korkeimmalle huipulle</p>
+    </header>
+
+  <!-- Start screen -->
+    <section class="panel screen active" id="screen-start">
+      <div class="intro-card">
+        <p>
+          Olet lähtemässä ikoniselle vaellukselle Kilpisjärveltä Haltin huipulle.
+          Matkaa on <strong>55 km</strong> Kalottireittiä pitkin:
+          Saarijärvi 11 km → Kuonjarjoki 25 km → Meekonjärvi 35 km →
+          Pitsusjärvi 47 km → Halti 55 km.
+          Huolehdi energiasta, kylläisyydestä ja vedestä.
+        </p>
+        <ul class="intro-list">
+          <li>4–6 vaelluspäivää — jokaisella tuvalla voit leiriytyä tai jatkaa</li>
+          <li>Sää vaihtelee: aurinko, sumu, sade, tuuli, lumikuuro</li>
+          <li>Joka aamu valitset päivän tahdin</li>
+        </ul>
+        <fieldset class="mode-field">
+          <legend>Pelitila</legend>
+          <label class="mode-option">
+            <input type="radio" name="game-mode" value="cozy" checked />
+            <span class="mode-label">
+              <strong>Rauhallinen</strong>
+              <small>6–13 km / päivä · 4–6 vaelluspäivää</small>
+            </span>
+          </label>
+          <label class="mode-option">
+            <input type="radio" name="game-mode" value="trek" />
+            <span class="mode-label">
+              <strong>Reipas vaellus</strong>
+              <small>12–28 km / päivä · useamman tuvan välit</small>
+            </span>
+          </label>
+        </fieldset>
+        <p class="mode-intro" id="mode-intro"></p>
+        <label class="name-field">
+          <span>Vaeltajan nimi</span>
+          <input type="text" id="player-name" maxlength="24" placeholder="esim. Aino" value="Vaeltaja" />
+        </label>
+        <button class="btn btn-primary" id="btn-start">Aloita vaellus</button>
+      </div>
+    </section>
+
+    <!-- Game screen -->
+    <section class="panel screen" id="screen-game">
+      <div class="stats-bar">
+        <div class="stat" data-stat="energy">
+          <span class="stat-icon">⚡</span>
+          <div class="stat-body">
+            <span class="stat-label">Energia</span>
+            <div class="stat-track"><div class="stat-fill" id="bar-energy"></div></div>
+            <span class="stat-value" id="val-energy">100</span>
+          </div>
+        </div>
+        <div class="stat" data-stat="food">
+          <span class="stat-icon">🍞</span>
+          <div class="stat-body">
+            <span class="stat-label">Kylläisyys</span>
+            <div class="stat-track"><div class="stat-fill" id="bar-food"></div></div>
+            <span class="stat-value" id="val-food">100</span>
+          </div>
+        </div>
+        <div class="stat" data-stat="water">
+          <span class="stat-icon">💧</span>
+          <div class="stat-body">
+            <span class="stat-label">Vesi</span>
+            <div class="stat-track"><div class="stat-fill" id="bar-water"></div></div>
+            <span class="stat-value" id="val-water">100</span>
+          </div>
+        </div>
+        <div class="stat" data-stat="warmth">
+          <span class="stat-icon">🔥</span>
+          <div class="stat-body">
+            <span class="stat-label">Lämpö</span>
+            <div class="stat-track"><div class="stat-fill" id="bar-warmth"></div></div>
+            <span class="stat-value" id="val-warmth">100</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="journey-meta">
+        <div class="meta-item">
+          <span class="meta-label">Tila</span>
+          <span class="meta-value" id="mode-display">Rauhallinen</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Päivä</span>
+          <span class="meta-value" id="day-num">1</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Sää</span>
+          <span class="meta-value weather-badge" id="weather-display">Selkeä</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Matka</span>
+          <span class="meta-value" id="distance-display">0 / 55 km</span>
+        </div>
+        <div class="meta-item meta-item-wide">
+          <span class="meta-label">Sijainti</span>
+          <span class="meta-value" id="location-display">Kilpisjärvi</span>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-track">
+          <div class="progress-fill" id="route-progress"></div>
+          <div class="progress-markers" id="route-markers"></div>
+        </div>
+        <p class="next-leg" id="next-leg-display">Seuraava: Saarijärvi</p>
+        <ol class="route-legend" id="route-legend" aria-label="Reitin tuvat ja kilometrit"></ol>
+      </div>
+
+      <article class="story-card">
+        <p class="story-text" id="story-text"></p>
+      </article>
+
+      <div class="choices" id="choices-container"></div>
+
+      <p class="hint" id="hint-text"></p>
+    </section>
+
+    <!-- End screen -->
+    <section class="panel screen" id="screen-end">
+      <div class="end-card">
+        <h2 id="end-title">Vaellus päättyi</h2>
+        <p class="end-story" id="end-story"></p>
+        <dl class="end-stats" id="end-stats"></dl>
+        <button class="btn btn-primary" id="btn-restart">Uusi vaellus</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+  <p>Luotu rauhalliseksi selainpeliksi · ei vaadi asennusta</p>
+  </footer>
+
+  <script src="game.js"></script>
+</body>
+</html>
